@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RxShield — Medical Prescription</title>
+  <title>RxShield — Official Digital Prescription</title>
+  <meta name="description" content="Verified digital medical prescription. Unlock & download your official clinic PDF." />
+  <meta property="og:title" content="Official Digital Prescription — RxShield Clinic Desk" />
+  <meta property="og:description" content="Tap to view, unlock & download your signed medical prescription PDF." />
+  <meta property="og:type" content="website" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -22,17 +26,19 @@
     }
     * { box-sizing: border-box; font-family: "Instrument Sans", -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); padding: 14px; }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    .away-banner { background: #E2EED6; color: #1F3600; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px; margin-bottom: 12px; }
+    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .away-banner { background: #E2EED6; color: #1F3600; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px; }
 
     .rx-sheet {
       background: #FFFFFF;
       border: 1.5px solid var(--pad-line);
       border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 14px;
+      padding: 20px 18px;
       box-shadow: 0 2px 12px rgba(22, 30, 14, 0.04);
+      order: 2;
     }
+    .rx-sheet.unlocked { order: 1; }
+
     .letterhead {
       display: flex;
       justify-content: space-between;
@@ -126,7 +132,7 @@
     .sig-script { font-family: "Brush Script MT", Georgia, serif; font-style: italic; font-size: 20px; color: var(--ink); }
     .sig-cap { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--pad-line); padding-top: 3px; margin-top: 2px; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; order: 1; }
     .badge { background: var(--teal-bg); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
     .sub { font-size: 12px; color: var(--muted); }
     .btn { width: 100%; border: 0; border-radius: 999px; padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
@@ -134,7 +140,7 @@
     .btn-teal { background: var(--teal); color: #fff; }
     .btn-stone { background: var(--stone); color: var(--ink); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input { width: 100%; padding: 12px 16px; border: 0; background: var(--stone); border-radius: 999px; font-size: 14px; margin-top: 8px; text-align: center; letter-spacing: 3px; font-weight: 700; }
+    input { width: 100%; padding: 12px 16px; border: 0; background: var(--stone); border-radius: 999px; font-size: 15px; margin-top: 8px; text-align: center; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; }
     #qrcode { display: flex; justify-content: center; margin: 14px 0; }
 
     @media print {
@@ -149,7 +155,33 @@
   <div class="wrap">
     <div id="awayBanner" class="away-banner no-print" style="display:none;">In OPD · Digital Rx reviewed &amp; signed</div>
 
-    <div class="rx-sheet">
+    <div id="paywallCard" class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-family:Manrope,sans-serif;" id="payTitle">Unlock Prescription</h3>
+        <span class="badge">Network Fee</span>
+      </div>
+      <p class="sub" id="feeText" style="margin:6px 0 12px;"></p>
+
+      <div id="upiSection" style="display:none;">
+        <div id="qrcode"></div>
+        <div class="grid-2">
+          <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
+          <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
+        </div>
+        <button class="btn btn-teal" onclick="pingDoctorWhatsApp()">I've Paid — Ask Doctor for Code</button>
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+          <div class="sub" style="text-align:center;">Enter 6-character Unlock Code sent by Doctor:</div>
+          <input id="pinInput" type="text" maxlength="8" placeholder="••••••" />
+          <button id="unlockBtn" class="btn btn-olive" onclick="verifyPin()">Unlock Prescription</button>
+        </div>
+      </div>
+
+      <div id="rzpSection" style="display:none;">
+        <button class="btn btn-olive" onclick="payRazorpay()">Pay Now with Razorpay</button>
+      </div>
+    </div>
+
+    <div id="rxSheet" class="rx-sheet">
       <div class="letterhead">
         <div>
           <h1 class="clinic-title" id="clinicTitle">CAREFIRST CLINIC</h1>
@@ -165,7 +197,7 @@
       <div class="pt-grid" id="patientGrid">
         <div><span class="pt-label">Patient:</span> <strong id="ptName">—</strong></div>
         <div><span class="pt-label">Age / Sex:</span> <strong id="ptAgeSex">—</strong></div>
-        <div class="full"><span class="pt-label">Diagnosis / C/O:</span> <strong id="ptDx">—</strong></div>
+        <div class="full"><span class="pt-label">Diagnosis / C/O:</span> <strong id="ptDx">Protected — Unlock to view</strong></div>
       </div>
 
       <div id="rxContent" class="rx-body blurred">
@@ -189,7 +221,7 @@
         </div>
 
         <div class="advice-box">
-          <strong>Advice &amp; Follow-up:</strong> <span id="advice">Protected — enter PIN after payment to view.</span>
+          <strong>Advice &amp; Follow-up:</strong> <span id="advice">Protected — enter Unlock Code after payment to view.</span>
         </div>
 
         <div class="sig-footer">
@@ -205,32 +237,6 @@
 
       <button id="printBtn" class="btn btn-olive no-print" style="display:none;margin-top:16px;" onclick="window.print()">Download / Print Official Rx PDF</button>
     </div>
-
-    <div id="paywallCard" class="card no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-family:Manrope,sans-serif;">Unlock Prescription</h3>
-        <span class="badge">Network Fee</span>
-      </div>
-      <p class="sub" id="feeText" style="margin:6px 0 12px;"></p>
-
-      <div id="upiSection" style="display:none;">
-        <div id="qrcode"></div>
-        <div class="grid-2">
-          <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
-          <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
-        </div>
-        <button class="btn btn-teal" onclick="pingDoctorWhatsApp()">I've Paid — Ask Doctor for PIN</button>
-        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
-          <div class="sub" style="text-align:center;">Enter 4-digit Unlock PIN sent by Doctor:</div>
-          <input id="pinInput" type="number" placeholder="••••" />
-          <button class="btn btn-olive" onclick="verifyPin()">Unlock Prescription</button>
-        </div>
-      </div>
-
-      <div id="rzpSection" style="display:none;">
-        <button class="btn btn-olive" onclick="payRazorpay()">Pay Now with Razorpay</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -242,36 +248,54 @@
       return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     }
 
-    function decodePayload() {
-      const hash = window.location.hash;
-      if (!hash.startsWith('#rx=')) return null;
-      const bytes = b64UrlToBytes(hash.slice(4));
-      const json = new TextDecoder().decode(bytes);
-      return JSON.parse(json);
+    async function inflateRawBytes(bytes) {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
     }
 
-    async function sha256Bytes(str) {
-      const buf = new TextEncoder().encode(str);
-      const hash = await crypto.subtle.digest('SHA-256', buf);
-      return new Uint8Array(hash);
+    async function decodePayload() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#r=z')) {
+        const compressed = b64UrlToBytes(hash.slice(4));
+        const raw = await inflateRawBytes(compressed);
+        return JSON.parse(new TextDecoder().decode(raw));
+      }
+      if (hash.startsWith('#rx=')) {
+        const bytes = b64UrlToBytes(hash.slice(4));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      return null;
+    }
+
+    async function stretchKey(seed, rounds) {
+      let buf = new TextEncoder().encode(seed);
+      for (let i = 0; i < rounds; i++) {
+        buf = await crypto.subtle.digest('SHA-256', buf);
+      }
+      return new Uint8Array(buf);
     }
 
     function bytesToHex(bytes) {
       return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function decryptSecret(secB64, keySeed) {
-      const key = await sha256Bytes(keySeed);
+    async function decryptSecret(secB64, key) {
       const enc = b64UrlToBytes(secB64);
       const out = new Uint8Array(enc.length);
       for (let i = 0; i < enc.length; i++) {
         out[i] = enc[i] ^ key[i % key.length];
       }
-      const jsonStr = new TextDecoder().decode(out);
-      return JSON.parse(jsonStr);
+      return JSON.parse(new TextDecoder().decode(out));
     }
 
     function renderClinicalBody(clinical) {
+      if (clinical.dx) {
+        document.getElementById('ptDx').textContent = clinical.dx;
+      }
       const medList = document.getElementById('medList');
       medList.innerHTML = '';
       (clinical.meds || []).forEach((m, idx) => {
@@ -302,33 +326,36 @@
 
     function unlockUI() {
       document.getElementById('rxContent').classList.remove('blurred');
+      document.getElementById('rxSheet').classList.add('unlocked');
       document.getElementById('paywallCard').style.display = 'none';
       document.getElementById('printBtn').style.display = 'block';
     }
 
-    async function tryUnlockWithPin(pin) {
+    async function tryUnlockWithPin(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
       if (rxData.sec) {
-        const seed = `${pin}:${rxData.id}`;
+        const rounds = (rxData.v && rxData.v >= 7) ? 5000 : 1;
+        const seed = `${code}:${rxData.id}`;
+        const key = await stretchKey(seed, rounds);
         if (rxData.ph) {
-          const hashHex = bytesToHex(await sha256Bytes(seed)).slice(0, 16);
-          if (hashHex !== rxData.ph && !(rxData.vip && pin === 'VIP0')) {
+          const hashHex = bytesToHex(key).slice(0, 16);
+          if (hashHex !== rxData.ph && !(rxData.vip && code === 'VIP0') && !(rxData.mode === 'RAZORPAY' && code === 'RZP_AUTO')) {
             return false;
           }
         }
         try {
-          const clinical = await decryptSecret(rxData.sec, seed);
+          const clinical = await decryptSecret(rxData.sec, key);
           renderClinicalBody(clinical);
-          localStorage.setItem('rxshield_unlocked_' + rxData.id, pin);
+          localStorage.setItem('rxshield_unlocked_' + rxData.id, code);
           unlockUI();
           return true;
         } catch (e) {
           return false;
         }
       } else {
-        // Legacy v5 fallback
-        if (rxData.vip || pin === String(rxData.pin) || pin === 'RAZORPAY_OK') {
+        if (rxData.vip || code === String(rxData.pin).toUpperCase() || code === 'RAZORPAY_OK') {
           renderClinicalBody(rxData);
-          localStorage.setItem('rxshield_unlocked_' + rxData.id, pin);
+          localStorage.setItem('rxshield_unlocked_' + rxData.id, code);
           unlockUI();
           return true;
         }
@@ -339,9 +366,14 @@
     async function verifyPin() {
       const entered = document.getElementById('pinInput').value.trim();
       if (!entered) return;
+      const btn = document.getElementById('unlockBtn');
+      btn.textContent = 'Verifying...';
+      btn.disabled = true;
       const ok = await tryUnlockWithPin(entered);
+      btn.textContent = 'Unlock Prescription';
+      btn.disabled = false;
       if (!ok) {
-        alert('Incorrect PIN. Please check the PIN sent by your doctor.');
+        alert('Incorrect Unlock Code. Please check the code sent by your doctor.');
       }
     }
 
@@ -360,7 +392,7 @@
     }
 
     function pingDoctorWhatsApp() {
-      const msg = encodeURIComponent(`Hi ${rxData.dr}, I have paid ₹${rxData.fee} via UPI for ${rxData.id} (${rxData.pt}). Please share the 4-digit Unlock PIN.`);
+      const msg = encodeURIComponent(`Hi ${rxData.dr}, I have paid ₹${rxData.fee} via UPI for ${rxData.id} (${rxData.pt}). Please share the Unlock Code.`);
       const drNum = (rxData.drwa || '').replace(/\D/g, '');
       const url = drNum.length >= 10 ? `https://wa.me/${drNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, '_blank');
@@ -377,10 +409,8 @@
         currency: 'INR',
         name: rxData.clinic,
         description: 'Consultation ' + rxData.id,
-        handler: function () {
-          localStorage.setItem('rxshield_unlocked_' + rxData.id, 'RAZORPAY_OK');
-          if (!rxData.sec) renderClinicalBody(rxData);
-          unlockUI();
+        handler: async function () {
+          await tryUnlockWithPin('RZP_AUTO');
         }
       };
       new Razorpay(options).open();
@@ -388,7 +418,7 @@
 
     window.onload = async function () {
       try {
-        rxData = decodePayload();
+        rxData = await decodePayload();
         if (!rxData) throw new Error('Missing Rx data');
       } catch (e) {
         document.getElementById('drName').textContent = 'Invalid Prescription Link';
@@ -407,7 +437,7 @@
       document.getElementById('ptName').textContent = rxData.pt;
       const ageSex = [rxData.age ? rxData.age + ' yrs' : '', rxData.sex || ''].filter(Boolean).join(' / ');
       document.getElementById('ptAgeSex').textContent = ageSex || '—';
-      document.getElementById('ptDx').textContent = rxData.dx || 'General Consultation';
+      if (rxData.dx) document.getElementById('ptDx').textContent = rxData.dx;
       document.getElementById('sigText').textContent = rxData.sig || rxData.dr;
       document.getElementById('sigReg').textContent = `${rxData.dr} (${rxData.reg})`;
 
@@ -416,13 +446,13 @@
         return;
       }
 
-      // Restore previous unlock on this device
-      const savedPin = localStorage.getItem('rxshield_unlocked_' + rxData.id);
-      if (savedPin) {
-        const unlocked = await tryUnlockWithPin(savedPin);
+      const savedCode = localStorage.getItem('rxshield_unlocked_' + rxData.id);
+      if (savedCode) {
+        const unlocked = await tryUnlockWithPin(savedCode);
         if (unlocked) return;
       }
 
+      document.getElementById('payTitle').textContent = `Unlock ${rxData.pt}'s Rx`;
       const cfee = rxData.cfee || 500;
       document.getElementById('feeText').innerHTML = `Clinic OPD: <span style="text-decoration:line-through;">₹${cfee}</span> &rarr; <strong>Network Fee: ₹${rxData.fee}</strong>`;
       if (rxData.mode === 'RAZORPAY') {
