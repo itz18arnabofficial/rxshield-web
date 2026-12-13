@@ -76,7 +76,7 @@
     <div id="paywallCard" class="card no-print">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;font-family:Manrope,sans-serif;">Unlock Prescription</h3>
-        <span class="badge" id="discountBadge">Network Fee</span>
+        <span class="badge">Network Fee</span>
       </div>
       <p class="sub" id="feeText" style="margin:6px 0 12px;"></p>
 
@@ -108,7 +108,8 @@
       if (!hash.startsWith('#rx=')) return null;
       let b64 = hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
       while (b64.length % 4) b64 += '=';
-      const json = decodeURIComponent(escape(atob(b64)));
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
       return JSON.parse(json);
     }
 
@@ -143,7 +144,9 @@
 
     function pingDoctorWhatsApp() {
       const msg = encodeURIComponent(`Hi ${rxData.dr}, I have paid ₹${rxData.fee} via UPI for ${rxData.id} (${rxData.pt}). Please share the 4-digit Unlock PIN.`);
-      window.open(`https://wa.me/?text=${msg}`, '_blank');
+      const drNum = (rxData.drwa || '').replace(/\D/g, '');
+      const url = drNum.length >= 10 ? `https://wa.me/${drNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank');
     }
 
     function payRazorpay() {
@@ -176,7 +179,8 @@
       document.getElementById('drName').innerText = rxData.dr;
       document.getElementById('drMeta').innerText = `${rxData.qual} · ${rxData.clinic}${rxData.city ? ', ' + rxData.city : ''} (Reg: ${rxData.reg})`;
       document.getElementById('rxId').innerText = rxData.id;
-      document.getElementById('patientMeta').innerHTML = `<strong>Patient:</strong> ${rxData.pt} &nbsp;|&nbsp; <strong>Dx:</strong> ${rxData.dx}`;
+      const ageSex = [rxData.age ? rxData.age + 'y' : '', rxData.sex || ''].filter(Boolean).join(' · ');
+      document.getElementById('patientMeta').innerHTML = `<strong>Patient:</strong> ${rxData.pt}${ageSex ? ' (' + ageSex + ')' : ''} &nbsp;|&nbsp; <strong>Dx:</strong> ${rxData.dx}`;
       document.getElementById('advice').innerText = rxData.adv;
       document.getElementById('sigText').innerText = rxData.sig || rxData.dr;
 
