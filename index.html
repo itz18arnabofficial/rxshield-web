@@ -178,7 +178,9 @@
               <th>Dosage &amp; Duration</th>
             </tr>
           </thead>
-          <tbody id="medList"></tbody>
+          <tbody id="medList">
+            <tr><td>1.</td><td class="med-name">Protected Prescription</td><td class="med-dose">Unlock to view</td></tr>
+          </tbody>
         </table>
 
         <div id="testsBox" class="tests-box" style="display:none;">
@@ -187,7 +189,7 @@
         </div>
 
         <div class="advice-box">
-          <strong>Advice &amp; Follow-up:</strong> <span id="advice"></span>
+          <strong>Advice &amp; Follow-up:</strong> <span id="advice">Protected — enter PIN after payment to view.</span>
         </div>
 
         <div class="sig-footer">
@@ -234,14 +236,68 @@
   <script>
     let rxData = null;
 
+    function b64UrlToBytes(b64u) {
+      let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    }
+
     function decodePayload() {
       const hash = window.location.hash;
       if (!hash.startsWith('#rx=')) return null;
-      let b64 = hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const bytes = b64UrlToBytes(hash.slice(4));
       const json = new TextDecoder().decode(bytes);
       return JSON.parse(json);
+    }
+
+    async function sha256Bytes(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return new Uint8Array(hash);
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function decryptSecret(secB64, keySeed) {
+      const key = await sha256Bytes(keySeed);
+      const enc = b64UrlToBytes(secB64);
+      const out = new Uint8Array(enc.length);
+      for (let i = 0; i < enc.length; i++) {
+        out[i] = enc[i] ^ key[i % key.length];
+      }
+      const jsonStr = new TextDecoder().decode(out);
+      return JSON.parse(jsonStr);
+    }
+
+    function renderClinicalBody(clinical) {
+      const medList = document.getElementById('medList');
+      medList.innerHTML = '';
+      (clinical.meds || []).forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        const tdIdx = document.createElement('td');
+        tdIdx.textContent = (idx + 1) + '.';
+        const tdName = document.createElement('td');
+        tdName.className = 'med-name';
+        tdName.textContent = m.n || '';
+        const tdDose = document.createElement('td');
+        tdDose.className = 'med-dose';
+        tdDose.textContent = m.d || '';
+        tr.appendChild(tdIdx);
+        tr.appendChild(tdName);
+        tr.appendChild(tdDose);
+        medList.appendChild(tr);
+      });
+
+      if (clinical.tests && clinical.tests.length > 0) {
+        document.getElementById('testsBox').style.display = 'block';
+        document.getElementById('testsList').textContent = clinical.tests.join('  •  ');
+      } else {
+        document.getElementById('testsBox').style.display = 'none';
+      }
+
+      document.getElementById('advice').textContent = clinical.adv || '';
     }
 
     function unlockUI() {
@@ -250,11 +306,41 @@
       document.getElementById('printBtn').style.display = 'block';
     }
 
-    function verifyPin() {
-      const entered = document.getElementById('pinInput').value.trim();
-      if (entered === String(rxData.pin)) {
-        unlockUI();
+    async function tryUnlockWithPin(pin) {
+      if (rxData.sec) {
+        const seed = `${pin}:${rxData.id}`;
+        if (rxData.ph) {
+          const hashHex = bytesToHex(await sha256Bytes(seed)).slice(0, 16);
+          if (hashHex !== rxData.ph && !(rxData.vip && pin === 'VIP0')) {
+            return false;
+          }
+        }
+        try {
+          const clinical = await decryptSecret(rxData.sec, seed);
+          renderClinicalBody(clinical);
+          localStorage.setItem('rxshield_unlocked_' + rxData.id, pin);
+          unlockUI();
+          return true;
+        } catch (e) {
+          return false;
+        }
       } else {
+        // Legacy v5 fallback
+        if (rxData.vip || pin === String(rxData.pin) || pin === 'RAZORPAY_OK') {
+          renderClinicalBody(rxData);
+          localStorage.setItem('rxshield_unlocked_' + rxData.id, pin);
+          unlockUI();
+          return true;
+        }
+        return false;
+      }
+    }
+
+    async function verifyPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (!entered) return;
+      const ok = await tryUnlockWithPin(entered);
+      if (!ok) {
         alert('Incorrect PIN. Please check the PIN sent by your doctor.');
       }
     }
@@ -291,51 +377,50 @@
         currency: 'INR',
         name: rxData.clinic,
         description: 'Consultation ' + rxData.id,
-        handler: function () { unlockUI(); }
+        handler: function () {
+          localStorage.setItem('rxshield_unlocked_' + rxData.id, 'RAZORPAY_OK');
+          if (!rxData.sec) renderClinicalBody(rxData);
+          unlockUI();
+        }
       };
       new Razorpay(options).open();
     }
 
-    window.onload = function () {
+    window.onload = async function () {
       try {
         rxData = decodePayload();
         if (!rxData) throw new Error('Missing Rx data');
       } catch (e) {
-        document.getElementById('drName').innerText = 'Invalid Prescription Link';
+        document.getElementById('drName').textContent = 'Invalid Prescription Link';
         document.getElementById('paywallCard').style.display = 'none';
         return;
       }
 
       if (rxData.away) document.getElementById('awayBanner').style.display = 'block';
-      document.getElementById('clinicTitle').innerText = rxData.clinic || 'MEDICAL CLINIC';
-      document.getElementById('drName').innerText = rxData.dr;
-      document.getElementById('drMeta').innerText = `${rxData.qual}${rxData.city ? ' · ' + rxData.city : ''} · Reg. No: ${rxData.reg}`;
-      document.getElementById('rxId').innerText = rxData.id;
-      document.getElementById('rxDate').innerText = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('clinicTitle').textContent = rxData.clinic || 'MEDICAL CLINIC';
+      document.getElementById('drName').textContent = rxData.dr;
+      document.getElementById('drMeta').textContent = `${rxData.qual}${rxData.city ? ' · ' + rxData.city : ''} · Reg. No: ${rxData.reg}`;
+      document.getElementById('rxId').textContent = rxData.id;
+      const rxDateObj = rxData.ts ? new Date(rxData.ts) : new Date();
+      document.getElementById('rxDate').textContent = rxDateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      document.getElementById('ptName').innerText = rxData.pt;
+      document.getElementById('ptName').textContent = rxData.pt;
       const ageSex = [rxData.age ? rxData.age + ' yrs' : '', rxData.sex || ''].filter(Boolean).join(' / ');
-      document.getElementById('ptAgeSex').innerText = ageSex || '—';
-      document.getElementById('ptDx').innerText = rxData.dx || 'General Consultation';
-      document.getElementById('advice').innerText = rxData.adv;
-      document.getElementById('sigText').innerText = rxData.sig || rxData.dr;
-      document.getElementById('sigReg').innerText = `${rxData.dr} (${rxData.reg})`;
-
-      const medList = document.getElementById('medList');
-      (rxData.meds || []).forEach((m, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${idx + 1}.</td><td class="med-name">${m.n}</td><td class="med-dose">${m.d}</td>`;
-        medList.appendChild(tr);
-      });
-
-      if (rxData.tests && rxData.tests.length > 0) {
-        document.getElementById('testsBox').style.display = 'block';
-        document.getElementById('testsList').innerText = rxData.tests.join('  •  ');
-      }
+      document.getElementById('ptAgeSex').textContent = ageSex || '—';
+      document.getElementById('ptDx').textContent = rxData.dx || 'General Consultation';
+      document.getElementById('sigText').textContent = rxData.sig || rxData.dr;
+      document.getElementById('sigReg').textContent = `${rxData.dr} (${rxData.reg})`;
 
       if (rxData.vip || rxData.fee <= 0) {
-        unlockUI();
+        await tryUnlockWithPin('VIP0');
         return;
+      }
+
+      // Restore previous unlock on this device
+      const savedPin = localStorage.getItem('rxshield_unlocked_' + rxData.id);
+      if (savedPin) {
+        const unlocked = await tryUnlockWithPin(savedPin);
+        if (unlocked) return;
       }
 
       const cfee = rxData.cfee || 500;
