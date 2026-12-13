@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RxShield — Digital Prescription</title>
+  <title>RxShield — Medical Prescription</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -18,18 +18,134 @@
       --ink: #161E0E;
       --muted: #4F5B44;
       --border: #D9E2D0;
+      --pad-line: #CBD5C0;
     }
     * { box-sizing: border-box; font-family: "Instrument Sans", -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
-    .wrap { max-width: 420px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
-    .dr-name { font-family: "Manrope", sans-serif; font-size: 19px; font-weight: 700; margin: 0; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .badge { background: var(--teal-bg); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 14px; }
+    .wrap { max-width: 520px; margin: 0 auto; }
     .away-banner { background: #E2EED6; color: #1F3600; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px; margin-bottom: 12px; }
+
+    /* Authentic Prescription Pad Sheet */
+    .rx-sheet {
+      background: #FFFFFF;
+      border: 1.5px solid var(--pad-line);
+      border-radius: 16px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(22, 30, 14, 0.04);
+    }
+    .letterhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 2.5px solid var(--olive);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .clinic-title {
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--olive);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+    .dr-title { font-size: 15px; font-weight: 700; margin: 4px 0 2px; color: var(--ink); }
+    .dr-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .rx-badge {
+      background: var(--stone);
+      border: 1px solid var(--pad-line);
+      color: var(--ink);
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Patient Info Grid */
+    .pt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      background: #FAFBF8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .pt-grid .full { grid-column: 1 / -1; }
+    .pt-label { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+
+    /* Classic Rx Symbol & Table */
+    .rx-body { position: relative; }
+    .rx-symbol {
+      font-family: Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--olive);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
     .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
-    .med-row { padding: 11px 14px; background: var(--stone); border-radius: 12px; margin-bottom: 8px; }
+
+    .med-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .med-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--pad-line);
+      padding: 6px 6px;
+    }
+    .med-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #EEF2E8;
+      vertical-align: top;
+    }
+    .med-name { font-weight: 700; color: var(--ink); }
+    .med-dose { color: var(--muted); font-size: 12.5px; }
+
+    .advice-box {
+      background: #FAFBF8;
+      border-left: 3px solid var(--olive);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .sig-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px dashed var(--pad-line);
+      padding-top: 12px;
+      gap: 12px;
+    }
+    .disclaimer { font-size: 10.5px; color: var(--muted); line-height: 1.35; max-width: 60%; }
+    .sig-block { text-align: right; }
+    .sig-script {
+      font-family: "Brush Script MT", Georgia, serif;
+      font-style: italic;
+      font-size: 20px;
+      color: var(--ink);
+    }
+    .sig-cap { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--pad-line); padding-top: 3px; margin-top: 2px; }
+
+    /* Paywall Card */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .badge { background: var(--teal-bg); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    .sub { font-size: 12px; color: var(--muted); }
     .btn { width: 100%; border: 0; border-radius: 999px; padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .btn-olive { background: var(--olive); color: #fff; }
     .btn-teal { background: var(--teal); color: #fff; }
@@ -37,12 +153,12 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     input { width: 100%; padding: 12px 16px; border: 0; background: var(--stone); border-radius: 999px; font-size: 14px; margin-top: 8px; text-align: center; letter-spacing: 3px; font-weight: 700; }
     #qrcode { display: flex; justify-content: center; margin: 14px 0; }
-    .sig-box { border-top: 1px dashed var(--border); margin-top: 14px; padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
-    .sig-text { font-family: Georgia, serif; font-style: italic; font-size: 16px; color: var(--ink); }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
-      .card { border: 0; }
+      .wrap { max-width: 100%; }
+      .rx-sheet { border: 1px solid #999; border-radius: 0; box-shadow: none; padding: 18mm 16mm; min-height: 260mm; }
     }
   </style>
 </head>
@@ -50,27 +166,55 @@
   <div class="wrap">
     <div id="awayBanner" class="away-banner no-print" style="display:none;">In OPD · Digital Rx reviewed &amp; signed</div>
 
-    <div class="card">
-      <div class="header">
+    <!-- Authentic Doctor Prescription Sheet -->
+    <div class="rx-sheet">
+      <div class="letterhead">
         <div>
-          <p class="dr-name" id="drName">Loading...</p>
-          <div class="sub" id="drMeta"></div>
+          <h1 class="clinic-title" id="clinicTitle">CAREFIRST CLINIC</h1>
+          <div class="dr-title" id="drName">Loading...</div>
+          <div class="dr-sub" id="drMeta"></div>
         </div>
-        <span class="badge" id="rxId">RX</span>
-      </div>
-      <div id="patientMeta" style="font-size:14px;margin-bottom:12px;"></div>
-
-      <div id="rxContent" class="blurred">
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Prescribed Medicines</div>
-        <div id="medList"></div>
-        <p style="font-size:13px;color:var(--muted);margin-top:12px;"><strong>Advice:</strong> <span id="advice"></span></p>
-        <div class="sig-box">
-          <div class="sub">Tele-consultation Rx · Visit clinic if symptoms persist</div>
-          <div class="sig-text" id="sigText"></div>
+        <div style="text-align:right;">
+          <span class="rx-badge" id="rxId">RX</span>
+          <div class="dr-sub" id="rxDate" style="margin-top:4px;"></div>
         </div>
       </div>
 
-      <button id="printBtn" class="btn btn-olive no-print" style="display:none;" onclick="window.print()">Download / Print PDF</button>
+      <div class="pt-grid" id="patientGrid">
+        <div><span class="pt-label">Patient:</span> <strong id="ptName">—</strong></div>
+        <div><span class="pt-label">Age / Sex:</span> <strong id="ptAgeSex">—</strong></div>
+        <div class="full"><span class="pt-label">Diagnosis / C/O:</span> <strong id="ptDx">—</strong></div>
+      </div>
+
+      <div id="rxContent" class="rx-body blurred">
+        <div class="rx-symbol">&#8478;</div>
+        <table class="med-table">
+          <thead>
+            <tr>
+              <th style="width:28px;">#</th>
+              <th>Medicine</th>
+              <th>Dosage &amp; Duration</th>
+            </tr>
+          </thead>
+          <tbody id="medList"></tbody>
+        </table>
+
+        <div class="advice-box">
+          <strong>Advice &amp; Follow-up:</strong> <span id="advice"></span>
+        </div>
+
+        <div class="sig-footer">
+          <div class="disclaimer">
+            Tele-consultation prescription issued based on reported symptoms. Visit clinic or emergency care immediately if symptoms worsen.
+          </div>
+          <div class="sig-block">
+            <div class="sig-script" id="sigText"></div>
+            <div class="sig-cap" id="sigReg">Authorized Signatory</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="printBtn" class="btn btn-olive no-print" style="display:none;margin-top:16px;" onclick="window.print()">Download / Print Official Rx PDF</button>
     </div>
 
     <div id="paywallCard" class="card no-print">
@@ -176,20 +320,25 @@
       }
 
       if (rxData.away) document.getElementById('awayBanner').style.display = 'block';
+      document.getElementById('clinicTitle').innerText = rxData.clinic || 'MEDICAL CLINIC';
       document.getElementById('drName').innerText = rxData.dr;
-      document.getElementById('drMeta').innerText = `${rxData.qual} · ${rxData.clinic}${rxData.city ? ', ' + rxData.city : ''} (Reg: ${rxData.reg})`;
+      document.getElementById('drMeta').innerText = `${rxData.qual}${rxData.city ? ' · ' + rxData.city : ''} · Reg. No: ${rxData.reg}`;
       document.getElementById('rxId').innerText = rxData.id;
-      const ageSex = [rxData.age ? rxData.age + 'y' : '', rxData.sex || ''].filter(Boolean).join(' · ');
-      document.getElementById('patientMeta').innerHTML = `<strong>Patient:</strong> ${rxData.pt}${ageSex ? ' (' + ageSex + ')' : ''} &nbsp;|&nbsp; <strong>Dx:</strong> ${rxData.dx}`;
+      document.getElementById('rxDate').innerText = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      document.getElementById('ptName').innerText = rxData.pt;
+      const ageSex = [rxData.age ? rxData.age + ' yrs' : '', rxData.sex || ''].filter(Boolean).join(' / ');
+      document.getElementById('ptAgeSex').innerText = ageSex || '—';
+      document.getElementById('ptDx').innerText = rxData.dx || 'General Consultation';
       document.getElementById('advice').innerText = rxData.adv;
       document.getElementById('sigText').innerText = rxData.sig || rxData.dr;
+      document.getElementById('sigReg').innerText = `${rxData.dr} (${rxData.reg})`;
 
       const medList = document.getElementById('medList');
-      rxData.meds.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'med-row';
-        div.innerHTML = `<strong>${m.n}</strong><div class="sub">${m.d}</div>`;
-        medList.appendChild(div);
+      rxData.meds.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx + 1}.</td><td class="med-name">${m.n}</td><td class="med-dose">${m.d}</td>`;
+        medList.appendChild(tr);
       });
 
       if (rxData.vip || rxData.fee <= 0) {
