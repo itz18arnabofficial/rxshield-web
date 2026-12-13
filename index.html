@@ -25,7 +25,6 @@
     .wrap { max-width: 520px; margin: 0 auto; }
     .away-banner { background: #E2EED6; color: #1F3600; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px; margin-bottom: 12px; }
 
-    /* Authentic Prescription Pad Sheet */
     .rx-sheet {
       background: #FFFFFF;
       border: 1.5px solid var(--pad-line);
@@ -66,7 +65,6 @@
       white-space: nowrap;
     }
 
-    /* Patient Info Grid */
     .pt-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -81,24 +79,11 @@
     .pt-grid .full { grid-column: 1 / -1; }
     .pt-label { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
 
-    /* Classic Rx Symbol & Table */
     .rx-body { position: relative; }
-    .rx-symbol {
-      font-family: Georgia, serif;
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--olive);
-      line-height: 1;
-      margin-bottom: 8px;
-    }
+    .rx-symbol { font-family: Georgia, serif; font-size: 28px; font-weight: 700; color: var(--olive); line-height: 1; margin-bottom: 8px; }
     .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
 
-    .med-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-bottom: 14px;
-    }
+    .med-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
     .med-table th {
       text-align: left;
       font-size: 11px;
@@ -107,14 +92,18 @@
       border-bottom: 1.5px solid var(--pad-line);
       padding: 6px 6px;
     }
-    .med-table td {
-      padding: 9px 6px;
-      border-bottom: 1px solid #EEF2E8;
-      vertical-align: top;
-    }
+    .med-table td { padding: 9px 6px; border-bottom: 1px solid #EEF2E8; vertical-align: top; }
     .med-name { font-weight: 700; color: var(--ink); }
     .med-dose { color: var(--muted); font-size: 12.5px; }
 
+    .tests-box {
+      background: #F4F7EF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
     .advice-box {
       background: #FAFBF8;
       border-left: 3px solid var(--olive);
@@ -134,15 +123,9 @@
     }
     .disclaimer { font-size: 10.5px; color: var(--muted); line-height: 1.35; max-width: 60%; }
     .sig-block { text-align: right; }
-    .sig-script {
-      font-family: "Brush Script MT", Georgia, serif;
-      font-style: italic;
-      font-size: 20px;
-      color: var(--ink);
-    }
+    .sig-script { font-family: "Brush Script MT", Georgia, serif; font-style: italic; font-size: 20px; color: var(--ink); }
     .sig-cap { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--pad-line); padding-top: 3px; margin-top: 2px; }
 
-    /* Paywall Card */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
     .badge { background: var(--teal-bg); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
     .sub { font-size: 12px; color: var(--muted); }
@@ -166,7 +149,6 @@
   <div class="wrap">
     <div id="awayBanner" class="away-banner no-print" style="display:none;">In OPD · Digital Rx reviewed &amp; signed</div>
 
-    <!-- Authentic Doctor Prescription Sheet -->
     <div class="rx-sheet">
       <div class="letterhead">
         <div>
@@ -198,6 +180,11 @@
           </thead>
           <tbody id="medList"></tbody>
         </table>
+
+        <div id="testsBox" class="tests-box" style="display:none;">
+          <strong>Advised Tests / Investigations:</strong>
+          <div id="testsList" style="margin-top:4px;color:var(--ink);"></div>
+        </div>
 
         <div class="advice-box">
           <strong>Advice &amp; Follow-up:</strong> <span id="advice"></span>
@@ -335,11 +322,16 @@
       document.getElementById('sigReg').innerText = `${rxData.dr} (${rxData.reg})`;
 
       const medList = document.getElementById('medList');
-      rxData.meds.forEach((m, idx) => {
+      (rxData.meds || []).forEach((m, idx) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `<td>${idx + 1}.</td><td class="med-name">${m.n}</td><td class="med-dose">${m.d}</td>`;
         medList.appendChild(tr);
       });
+
+      if (rxData.tests && rxData.tests.length > 0) {
+        document.getElementById('testsBox').style.display = 'block';
+        document.getElementById('testsList').innerText = rxData.tests.join('  •  ');
+      }
 
       if (rxData.vip || rxData.fee <= 0) {
         unlockUI();
