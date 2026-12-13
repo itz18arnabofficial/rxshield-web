@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RxShield — Digital Prescription</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --ink: #121417;
+      --muted: #525866;
+      --teal: #0d9488;
+      --border: #e4e2dc;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 16px; }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .dr-name { font-size: 18px; font-weight: 700; margin: 0; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge { background: #e6f4f1; color: var(--teal); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
+    .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
+    .med-row { padding: 10px 12px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; margin-top: 8px; }
+    #qrcode { display: flex; justify-content: center; margin: 14px 0; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div>
+          <p class="dr-name" id="drName">Loading...</p>
+          <div class="sub" id="drMeta"></div>
+        </div>
+        <span class="badge" id="rxId">RX</span>
+      </div>
+      <div id="patientMeta" style="font-size:14px;margin-bottom:12px;"></div>
+
+      <div id="rxContent" class="blurred">
+        <h4 style="margin:0 0 8px;">Prescribed Medicines</h4>
+        <div id="medList"></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:12px;"><strong>Advice:</strong> <span id="advice"></span></p>
+      </div>
+
+      <button id="printBtn" class="btn btn-teal no-print" style="display:none;" onclick="window.print()">Download / Print PDF</button>
+    </div>
+
+    <div id="paywallCard" class="card no-print">
+      <h3 style="margin:0 0 6px;">Unlock Prescription</h3>
+      <p class="sub" id="feeText" style="margin:0 0 12px;"></p>
+
+      <div id="upiSection" style="display:none;">
+        <div id="qrcode"></div>
+        <a id="upiIntentBtn" style="text-decoration:none;"><button class="btn btn-dark">Pay via UPI App</button></a>
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+          <div class="sub">After payment, send UTR on WhatsApp to doctor and enter the 4-digit Unlock PIN:</div>
+          <input id="pinInput" type="number" placeholder="Enter 4-digit Unlock PIN" />
+          <button class="btn btn-teal" onclick="verifyPin()">Unlock Prescription</button>
+        </div>
+      </div>
+
+      <div id="rzpSection" style="display:none;">
+        <button class="btn btn-dark" onclick="payRazorpay()">Pay Now with Razorpay</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rxData = null;
+
+    function decodePayload() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#rx=')) return null;
+      let b64 = hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }
+
+    function unlockUI() {
+      document.getElementById('rxContent').classList.remove('blurred');
+      document.getElementById('paywallCard').style.display = 'none';
+      document.getElementById('printBtn').style.display = 'block';
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === String(rxData.pin)) {
+        unlockUI();
+      } else {
+        alert('Incorrect PIN. Please ask the doctor after UPI payment.');
+      }
+    }
+
+    function payRazorpay() {
+      if (!rxData.rzp) {
+        alert('Razorpay Key ID is not configured in doctor settings.');
+        return;
+      }
+      const options = {
+        key: rxData.rzp,
+        amount: rxData.fee * 100,
+        currency: 'INR',
+        name: rxData.clinic,
+        description: 'Consultation ' + rxData.id,
+        handler: function () { unlockUI(); }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+    window.onload = function () {
+      try {
+        rxData = decodePayload();
+        if (!rxData) throw new Error('Missing Rx data');
+      } catch (e) {
+        document.getElementById('drName').innerText = 'Invalid Prescription Link';
+        document.getElementById('paywallCard').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('drName').innerText = rxData.dr;
+      document.getElementById('drMeta').innerText = `${rxData.qual} • ${rxData.clinic} (Reg: ${rxData.reg})`;
+      document.getElementById('rxId').innerText = rxData.id;
+      document.getElementById('patientMeta').innerHTML = `<strong>Patient:</strong> ${rxData.pt} (${rxData.age}y) &nbsp;|&nbsp; <strong>Dx:</strong> ${rxData.dx}`;
+      document.getElementById('advice').innerText = rxData.adv;
+
+      const medList = document.getElementById('medList');
+      rxData.meds.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'med-row';
+        div.innerHTML = `<strong>${m.n}</strong><div class="sub">${m.d} • ${m.t}</div>`;
+        medList.appendChild(div);
+      });
+
+      if (rxData.vip || rxData.fee <= 0) {
+        unlockUI();
+        return;
+      }
+
+      document.getElementById('feeText').innerText = `Consultation Fee: ₹${rxData.fee}`;
+      if (rxData.mode === 'RAZORPAY') {
+        document.getElementById('rzpSection').style.display = 'block';
+      } else {
+        document.getElementById('upiSection').style.display = 'block';
+        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${rxData.fee}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
+        document.getElementById('upiIntentBtn').href = upiUri;
+        new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 180, height: 180 });
+      }
+    };
+  </script>
+</body>
+</html>
