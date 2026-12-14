@@ -759,8 +759,16 @@
     function downloadQr() {
       const canvas = document.querySelector('#qrcode canvas');
       if (!canvas) return;
+      const pad = 28;
+      const out = document.createElement('canvas');
+      out.width = canvas.width + pad * 2;
+      out.height = canvas.height + pad * 2;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(canvas, pad, pad);
       const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
+      a.href = out.toDataURL('image/png');
       a.download = rxData.id + '_UPI_QR.png';
       a.click();
     }
@@ -902,7 +910,8 @@
       } else {
         document.getElementById('modeBadge').textContent = 'ZERO-KYC UPI';
         document.getElementById('upiSection').style.display = 'block';
-        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}&mc=8011&mode=02`;
+        const cleanUpi = (rxData.upi || '').trim();
+        const upiUri = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent((rxData.dr || 'Doctor').trim())}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
         const upiBtn = document.getElementById('upiPayLink');
         if (upiBtn) upiBtn.href = upiUri;
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
