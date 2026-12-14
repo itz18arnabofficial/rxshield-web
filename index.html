@@ -480,13 +480,10 @@
         <div class="step-box" style="margin-top:0;">
           <div class="step-head"><span class="step-num">1</span><span>Pay via UPI App or Scan QR</span></div>
           <div id="qrcode"></div>
-          <button id="payQrAppBtn" class="btn btn-primary" onclick="payViaQrApp()" style="margin-top:10px;">Pay via UPI App</button>
+          <a id="upiPayLink" href="#" class="btn btn-primary" style="margin-top:10px;">Pay via UPI App</a>
           <div class="grid-2">
             <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
             <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
-          </div>
-          <div style="text-align:center;margin-top:8px;">
-            <a id="upiPayLink" href="#" style="font-size:12px;font-weight:600;color:var(--olive);text-decoration:underline;">Or open UPI app directly (personal VPAs)</a>
           </div>
         </div>
 
@@ -941,12 +938,13 @@
       } else {
         document.getElementById('modeBadge').textContent = 'ZERO-KYC UPI';
         document.getElementById('upiSection').style.display = 'block';
-        const cleanUpi = (rxData.upi || '').trim();
-        const upiUri = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent((rxData.dr || 'Doctor').trim())}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
-        const payQrBtn = document.getElementById('payQrAppBtn');
-        if (payQrBtn) payQrBtn.textContent = `Pay ₹${feeStr} via UPI App`;
+        const cleanUpi = (rxData.upi || '').replace(/\s+/g, '');
+        const upiUri = `upi://pay?pa=${cleanUpi}&pn=${encodeURIComponent((rxData.dr || 'Doctor').trim())}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
         const upiBtn = document.getElementById('upiPayLink');
-        if (upiBtn) upiBtn.href = upiUri;
+        if (upiBtn) {
+          upiBtn.href = upiUri;
+          upiBtn.textContent = `Pay ₹${feeStr} via UPI App`;
+        }
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
       }
     };
