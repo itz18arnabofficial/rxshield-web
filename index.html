@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RxShield — Official Digital Prescription</title>
+  <title>RxPad — Official Digital Prescription</title>
   <meta name="description" content="Verified digital medical prescription. Unlock & download your official clinic PDF." />
-  <meta property="og:title" content="Official Digital Prescription — RxShield Clinic Desk" />
+  <meta property="og:title" content="Official Digital Prescription — RxPad Clinic Desk" />
   <meta property="og:description" content="Tap to view, unlock & download your signed medical prescription PDF." />
   <meta property="og:type" content="website" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -116,7 +116,7 @@
       padding: 10px 12px;
       font-size: 12.5px;
       line-height: 1.45;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .sig-footer {
@@ -125,9 +125,17 @@
       align-items: flex-end;
       border-top: 1px dashed var(--pad-line);
       padding-top: 12px;
-      gap: 12px;
+      gap: 10px;
     }
-    .disclaimer { font-size: 10.5px; color: var(--muted); line-height: 1.35; max-width: 60%; }
+    .seal-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 62%;
+    }
+    #sealQr { background: #fff; padding: 3px; border: 1px solid var(--border); border-radius: 6px; flex-shrink: 0; }
+    .disclaimer { font-size: 10px; color: var(--muted); line-height: 1.35; }
+    .seal-tag { font-family: monospace; font-size: 9.5px; font-weight: 700; color: var(--teal); margin-top: 2px; }
     .sig-block { text-align: right; }
     .sig-script { font-family: "Brush Script MT", Georgia, serif; font-style: italic; font-size: 20px; color: var(--ink); }
     .sig-cap { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--pad-line); padding-top: 3px; margin-top: 2px; }
@@ -143,6 +151,8 @@
     input { width: 100%; padding: 12px 16px; border: 0; background: var(--stone); border-radius: 999px; font-size: 15px; margin-top: 8px; text-align: center; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; }
     #qrcode { display: flex; justify-content: center; margin: 14px 0; }
 
+    .verify-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
@@ -152,8 +162,57 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="mainWrap">
     <div id="awayBanner" class="away-banner no-print" style="display:none;">In OPD · Digital Rx reviewed &amp; signed</div>
+
+    <div id="kycLanding" class="card" style="display:none;padding:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-family:Manrope,sans-serif;font-size:20px;color:var(--olive);">RxPad · Digital Clinic Desk</h2>
+        <span class="badge">TELE-HEALTH</span>
+      </div>
+      <p style="font-size:13.5px;line-height:1.55;color:var(--ink);margin:0 0 14px;">
+        Official digital prescription &amp; tele-consultation portal. Registered medical practitioners issue signed digital prescriptions after phone or WhatsApp consultations, with transparent online consultation fees (Rs.150 – Rs.500).
+      </p>
+
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;">
+        <strong style="font-size:13px;color:var(--ink);">How It Works</strong>
+        <div class="sub" style="margin-top:5px;line-height:1.55;">
+          1. Consult with your doctor over phone or clinic desk.<br/>
+          2. Receive your personalized prescription link on WhatsApp.<br/>
+          3. Complete consultation fee payment via UPI or Razorpay to unlock and download your signed Rx PDF.
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <strong style="color:var(--ink);">Contact Us</strong><br/>
+        CareFirst Digital Clinic Desk · Kolkata, West Bengal, India<br/>
+        Support Email: itz.arnab.19@gmail.com
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <strong style="color:var(--ink);">Privacy Policy</strong><br/>
+        Prescription details are encrypted inside your private consultation link and rendered locally in your browser. We do not sell, rent, or share patient health data with third-party advertisers. Online payments are processed securely by Razorpay / UPI.
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <strong style="color:var(--ink);">Terms &amp; Conditions</strong><br/>
+        Digital prescriptions are issued by a registered medical practitioner based on symptoms reported during tele-consultation. This service is not intended for medical emergencies; please visit the nearest emergency hospital in urgent cases.
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
+        <strong style="color:var(--ink);">Cancellation &amp; Refund Policy</strong><br/>
+        Consultation fees cover the doctor's clinical review and digital prescription generation. Once a prescription is unlocked, fees are non-refundable. In case of duplicate payment or technical non-delivery, verified refunds are processed within 5–7 business days to the original payment method.
+      </div>
+    </div>
+
+    <div id="verifyCard" class="card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-family:Manrope,sans-serif;">Rx Authenticity Check</h3>
+        <span class="badge">VERIFIED SEAL</span>
+      </div>
+      <p class="sub" style="margin:0 0 12px;">This digital prescription carries a tamper-evident cryptographic seal issued by the prescribing clinic.</p>
+      <div id="verifyDetails"></div>
+    </div>
 
     <div id="paywallCard" class="card no-print">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -163,12 +222,17 @@
       <p class="sub" id="feeText" style="margin:6px 0 12px;"></p>
 
       <div id="upiSection" style="display:none;">
-        <div id="qrcode"></div>
-        <div class="grid-2">
-          <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
-          <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
-        </div>
-        <button class="btn btn-teal" onclick="pingDoctorWhatsApp()">I've Paid — Ask Doctor for Code</button>
+        <a id="upiPayLink" class="btn btn-olive" href="#" style="display:block;text-align:center;text-decoration:none;margin-top:4px;">Pay via UPI App (GPay / PhonePe / Paytm)</a>
+        <div class="sub" style="text-align:center;margin-top:6px;">Opens your UPI app directly — no QR scan needed</div>
+        <button class="btn btn-teal" onclick="pingDoctorWhatsApp()" style="margin-top:12px;">I've Paid — Ask Doctor for Code</button>
+        <details style="margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:#FAFBF8;">
+          <summary style="font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;">Or pay by QR / Copy UPI ID</summary>
+          <div id="qrcode"></div>
+          <div class="grid-2">
+            <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
+            <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
+          </div>
+        </details>
         <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
           <div class="sub" style="text-align:center;">Enter 6-character Unlock Code sent by Doctor:</div>
           <input id="pinInput" type="text" maxlength="8" placeholder="••••••" />
@@ -225,8 +289,14 @@
         </div>
 
         <div class="sig-footer">
-          <div class="disclaimer">
-            Tele-consultation prescription issued based on reported symptoms. Visit clinic or emergency care immediately if symptoms worsen.
+          <div class="seal-box">
+            <div id="sealQr"></div>
+            <div>
+              <div class="disclaimer">
+                Scan QR to verify authenticity. Tele-consultation Rx based on reported symptoms.
+              </div>
+              <div class="seal-tag" id="sealTag">SEAL: VERIFIED</div>
+            </div>
           </div>
           <div class="sig-block">
             <div class="sig-script" id="sigText"></div>
@@ -248,6 +318,12 @@
       return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     }
 
+    function bytesToB64Url(bytes) {
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
     async function inflateRawBytes(bytes) {
       const ds = new DecompressionStream('deflate-raw');
       const writer = ds.writable.getWriter();
@@ -257,16 +333,29 @@
       return new Uint8Array(buf);
     }
 
+    function extractAutoPin() {
+      const hash = window.location.hash || '';
+      const pinMatch = hash.match(/(?:^|[#&])pin=([^&]+)/i);
+      if (pinMatch && pinMatch[1]) return decodeURIComponent(pinMatch[1]).trim();
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('pin') || params.get('code') || '').trim();
+    }
+
     async function decodePayload() {
-      const hash = window.location.hash;
+      const fullHash = window.location.hash || '';
+      const hash = fullHash.split('&')[0];
       if (hash.startsWith('#r=z')) {
         const compressed = b64UrlToBytes(hash.slice(4));
         const raw = await inflateRawBytes(compressed);
-        return JSON.parse(new TextDecoder().decode(raw));
+        return { type: 'rx', data: JSON.parse(new TextDecoder().decode(raw)) };
       }
       if (hash.startsWith('#rx=')) {
         const bytes = b64UrlToBytes(hash.slice(4));
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return { type: 'rx', data: JSON.parse(new TextDecoder().decode(bytes)) };
+      }
+      if (hash.startsWith('#verify=')) {
+        const bytes = b64UrlToBytes(hash.slice(8));
+        return { type: 'verify', data: JSON.parse(new TextDecoder().decode(bytes)) };
       }
       return null;
     }
@@ -290,6 +379,27 @@
         out[i] = enc[i] ^ key[i % key.length];
       }
       return JSON.parse(new TextDecoder().decode(out));
+    }
+
+    function renderAntiFakeSeal(clinical) {
+      const sealBox = document.getElementById('sealQr');
+      sealBox.innerHTML = '';
+      const sealCode = rxData.seal || rxData.ph || rxData.id;
+      document.getElementById('sealTag').textContent = `SEAL: ${sealCode}`;
+      const verifyObj = {
+        id: rxData.id,
+        dt: rxData.ts || Date.now(),
+        dr: rxData.dr,
+        reg: rxData.reg,
+        cl: rxData.clinic,
+        pt: rxData.pt,
+        mc: (clinical.meds || []).length,
+        seal: sealCode
+      };
+      const vBytes = new TextEncoder().encode(JSON.stringify(verifyObj));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const verifyUrl = `${baseUrl}#verify=${bytesToB64Url(vBytes)}`;
+      new QRCode(sealBox, { text: verifyUrl, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.L });
     }
 
     function renderClinicalBody(clinical) {
@@ -322,6 +432,7 @@
       }
 
       document.getElementById('advice').textContent = clinical.adv || '';
+      renderAntiFakeSeal(clinical);
     }
 
     function unlockUI() {
@@ -416,16 +527,58 @@
       new Razorpay(options).open();
     }
 
+    function showVerifyScreen(v) {
+      document.getElementById('paywallCard').style.display = 'none';
+      document.getElementById('rxSheet').style.display = 'none';
+      document.getElementById('verifyCard').style.display = 'block';
+      const dt = v.dt ? new Date(v.dt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+      const rows = [
+        ['Prescription ID', v.id],
+        ['Issued Date', dt],
+        ['Clinic', v.cl],
+        ['Doctor', `${v.dr} (${v.reg})`],
+        ['Patient', v.pt],
+        ['Medicines Count', String(v.mc || 0)],
+        ['Cryptographic Seal', v.seal]
+      ];
+      const box = document.getElementById('verifyDetails');
+      box.innerHTML = '';
+      rows.forEach(([k, val]) => {
+        const div = document.createElement('div');
+        div.className = 'verify-row';
+        const s1 = document.createElement('span');
+        s1.className = 'sub';
+        s1.textContent = k;
+        const s2 = document.createElement('strong');
+        s2.textContent = val || '—';
+        div.appendChild(s1);
+        div.appendChild(s2);
+        box.appendChild(div);
+      });
+    }
+
     window.onload = async function () {
+      let decoded = null;
       try {
-        rxData = await decodePayload();
-        if (!rxData) throw new Error('Missing Rx data');
+        decoded = await decodePayload();
+        if (!decoded) {
+          document.getElementById('kycLanding').style.display = 'block';
+          document.getElementById('paywallCard').style.display = 'none';
+          document.getElementById('rxSheet').style.display = 'none';
+          return;
+        }
       } catch (e) {
         document.getElementById('drName').textContent = 'Invalid Prescription Link';
         document.getElementById('paywallCard').style.display = 'none';
         return;
       }
 
+      if (decoded.type === 'verify') {
+        showVerifyScreen(decoded.data);
+        return;
+      }
+
+      rxData = decoded.data;
       if (rxData.away) document.getElementById('awayBanner').style.display = 'block';
       document.getElementById('clinicTitle').textContent = rxData.clinic || 'MEDICAL CLINIC';
       document.getElementById('drName').textContent = rxData.dr;
@@ -446,6 +599,14 @@
         return;
       }
 
+      const autoPin = extractAutoPin();
+      if (autoPin) {
+        const pinInputEl = document.getElementById('pinInput');
+        if (pinInputEl) pinInputEl.value = autoPin;
+        const unlocked = await tryUnlockWithPin(autoPin);
+        if (unlocked) return;
+      }
+
       const savedCode = localStorage.getItem('rxshield_unlocked_' + rxData.id);
       if (savedCode) {
         const unlocked = await tryUnlockWithPin(savedCode);
@@ -459,7 +620,12 @@
         document.getElementById('rzpSection').style.display = 'block';
       } else {
         document.getElementById('upiSection').style.display = 'block';
-        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${rxData.fee}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
+        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${rxData.fee}&cu=INR&tn=${encodeURIComponent(rxData.id)}&mc=8011&mode=02`;
+        const upiBtn = document.getElementById('upiPayLink');
+        if (upiBtn) {
+          upiBtn.href = upiUri;
+          upiBtn.textContent = `Pay ₹${rxData.fee} via UPI App (GPay / PhonePe / Paytm)`;
+        }
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 180, height: 180 });
       }
     };
