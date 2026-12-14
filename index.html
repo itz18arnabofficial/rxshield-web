@@ -477,6 +477,7 @@
 
       <!-- Zero-KYC UPI Mode: Clean 3-Step Flow -->
       <div id="upiSection" style="display:none;">
+        <div id="cloudLiveBanner" style="display:none;background:#ECF7DF;border:1px solid #B7E08A;color:#204812;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;text-align:center;margin-bottom:10px;">● Auto-Unlock Active — Page unlocks automatically after payment</div>
         <div class="step-box" style="margin-top:0;">
           <div class="step-head"><span class="step-num">1</span><span>Pay via UPI App or Scan QR</span></div>
           <div id="qrcode"></div>
@@ -693,7 +694,31 @@
       renderAntiFakeSeal(clinical);
     }
 
+    let cloudPollTimer = null;
+    function startCloudAutoUnlock() {
+      if (!rxData || !rxData.fb || !rxData.id) return;
+      const base = rxData.fb.replace(/\/+$/, '');
+      const banner = document.getElementById('cloudLiveBanner');
+      if (banner) banner.style.display = 'block';
+      const checkOnce = async () => {
+        try {
+          const res = await fetch(`${base}/rx_status/${encodeURIComponent(rxData.id)}.json?t=${Date.now()}`);
+          if (!res.ok) return;
+          const st = await res.json();
+          if (st && st.status === 'PAID' && st.pin) {
+            if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+            const pinEl = document.getElementById('pinInput');
+            if (pinEl) pinEl.value = st.pin;
+            await tryUnlockWithPin(st.pin);
+          }
+        } catch (_) {}
+      };
+      checkOnce();
+      cloudPollTimer = setInterval(checkOnce, 3000);
+    }
+
     function unlockUI() {
+      if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
       document.getElementById('trustHero').style.display = 'none';
       document.getElementById('paywallCard').style.display = 'none';
       const sheet = document.getElementById('rxSheet');
@@ -821,8 +846,23 @@
         name: rxData.clinic,
         description: 'Consultation ' + rxData.id,
         theme: { color: '#447700' },
-        handler: async function () {
+        handler: async function (response) {
           await tryUnlockWithPin('RZP_AUTO');
+          if (rxData.fb && rxData.id) {
+            try {
+              const base = rxData.fb.replace(/\/+$/, '');
+              await fetch(`${base}/rx_status/${encodeURIComponent(rxData.id)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  status: 'PAID',
+                  source: 'RAZORPAY',
+                  rzpPayId: (response && response.razorpay_payment_id) ? response.razorpay_payment_id : '',
+                  updatedAt: Date.now()
+                })
+              });
+            } catch (_) {}
+          }
         }
       };
       new Razorpay(options).open();
@@ -946,6 +986,7 @@
           upiBtn.textContent = `Pay ₹${feeStr} via UPI App`;
         }
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
+        startCloudAutoUnlock();
       }
     };
   </script>
