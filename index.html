@@ -17,6 +17,8 @@
       --stone: #EDF2E6;
       --card: #FFFFFF;
       --olive: #447700;
+      --emerald: #204812;
+      --leaf: #5A9415;
       --teal: #0D6E52;
       --teal-bg: #DCF2E8;
       --ink: #161E0E;
@@ -25,39 +27,275 @@
       --pad-line: #CBD5C0;
     }
     * { box-sizing: border-box; font-family: "Instrument Sans", -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding: 14px; }
-    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .away-banner { background: #E2EED6; color: #1F3600; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 14px; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
 
+    /* Signature Grainy Emerald Surface */
+    .grainy-emerald {
+      background: linear-gradient(135deg, #204812 0%, #3F7100 55%, #5A9415 100%);
+      position: relative;
+      overflow: hidden;
+      color: #FFFFFF;
+    }
+    .grainy-emerald::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.45) 0.7px, transparent 0.7px),
+                        radial-gradient(rgba(0,0,0,0.45) 0.7px, transparent 0.7px);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+    }
+    .grainy-emerald > * { position: relative; z-index: 1; }
+
+    .away-banner {
+      background: #E2EED6;
+      color: #1F3600;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #C8DDB1;
+      text-align: center;
+    }
+
+    /* Trust Hero Card */
+    .trust-hero {
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 24px rgba(32, 72, 18, 0.18);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .dots-mini {
+      display: grid;
+      grid-template-columns: 5px 5px;
+      gap: 2.5px;
+    }
+    .dots-mini span { width: 5px; height: 5px; border-radius: 50%; background: #FFFFFF; display: block; }
+    .dots-mini span:nth-child(2) { background: #9BE14B; }
+    .dots-mini span:nth-child(4) { opacity: 0.4; }
+    .hero-id {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .hero-clinic {
+      font-family: "Manrope", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .hero-dr { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 3px; font-weight: 500; }
+    .hero-patient-bar {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(22, 30, 14, 0.04);
+    }
+    .badge {
+      background: var(--teal-bg);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Price Anchoring Box */
+    .price-anchor {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 14px;
+    }
+    .price-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .price-new { font-family: "Manrope", sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+    .save-pill {
+      background: #E2EED6;
+      color: #204812;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: linear-gradient(135deg, #204812 0%, #3F7100 55%, #5A9415 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(68, 119, 0, 0.25);
+    }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-stone { background: var(--stone); color: var(--ink); font-size: 13px; padding: 11px 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    /* Step Blocks for Zero-KYC UPI */
+    .step-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #FAFBF8;
+      margin-top: 12px;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      width: fit-content;
+      margin: 6px auto 4px;
+    }
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 999px;
+      font-size: 16px;
+      margin-top: 6px;
+      text-align: center;
+      letter-spacing: 4px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    input:focus { outline: none; border-color: var(--olive); }
+
+    /* Prescription Sheet */
     .rx-sheet {
       background: #FFFFFF;
       border: 1.5px solid var(--pad-line);
-      border-radius: 16px;
-      padding: 20px 18px;
-      box-shadow: 0 2px 12px rgba(22, 30, 14, 0.04);
-      order: 2;
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 4px 16px rgba(22, 30, 14, 0.04);
+      position: relative;
+      overflow: hidden;
     }
-    .rx-sheet.unlocked { order: 1; }
+    .rx-sheet.locked-preview { max-height: 270px; }
+    .rx-lock-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(244,247,239,0.92) 72%, #F4F7EF 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 18px;
+      text-align: center;
+    }
+    .rx-sheet.unlocked .rx-lock-fade { display: none; }
 
     .letterhead {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      border-bottom: 2.5px solid var(--olive);
+      border-bottom: 2px solid var(--olive);
       padding-bottom: 12px;
       margin-bottom: 14px;
     }
     .clinic-title {
       font-family: "Manrope", sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--olive);
       text-transform: uppercase;
       letter-spacing: 0.4px;
       margin: 0;
     }
-    .dr-title { font-size: 15px; font-weight: 700; margin: 4px 0 2px; color: var(--ink); }
+    .dr-title { font-size: 14.5px; font-weight: 700; margin: 3px 0 2px; color: var(--ink); }
     .dr-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
     .rx-badge {
       background: var(--stone);
@@ -70,24 +308,22 @@
       border-radius: 6px;
       white-space: nowrap;
     }
-
     .pt-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px 12px;
       background: #FAFBF8;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
       font-size: 12.5px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .pt-grid .full { grid-column: 1 / -1; }
     .pt-label { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
-
     .rx-body { position: relative; }
-    .rx-symbol { font-family: Georgia, serif; font-size: 28px; font-weight: 700; color: var(--olive); line-height: 1; margin-bottom: 8px; }
-    .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
+    .rx-symbol { font-family: Georgia, serif; font-size: 26px; font-weight: 700; color: var(--olive); line-height: 1; margin-bottom: 8px; }
+    .blurred { filter: blur(6px); user-select: none; pointer-events: none; }
 
     .med-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
     .med-table th {
@@ -96,12 +332,11 @@
       text-transform: uppercase;
       color: var(--muted);
       border-bottom: 1.5px solid var(--pad-line);
-      padding: 6px 6px;
+      padding: 6px;
     }
     .med-table td { padding: 9px 6px; border-bottom: 1px solid #EEF2E8; vertical-align: top; }
     .med-name { font-weight: 700; color: var(--ink); }
     .med-dose { color: var(--muted); font-size: 12.5px; }
-
     .tests-box {
       background: #F4F7EF;
       border: 1px solid var(--border);
@@ -118,46 +353,27 @@
       line-height: 1.45;
       margin-bottom: 16px;
     }
-
     .sig-footer {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
+      gap: 12px;
       border-top: 1px dashed var(--pad-line);
-      padding-top: 12px;
-      gap: 10px;
+      padding-top: 14px;
     }
-    .seal-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      max-width: 62%;
-    }
-    #sealQr { background: #fff; padding: 3px; border: 1px solid var(--border); border-radius: 6px; flex-shrink: 0; }
-    .disclaimer { font-size: 10px; color: var(--muted); line-height: 1.35; }
-    .seal-tag { font-family: monospace; font-size: 9.5px; font-weight: 700; color: var(--teal); margin-top: 2px; }
+    .seal-box { display: flex; align-items: center; gap: 10px; }
+    .seal-tag { font-size: 10px; font-weight: 700; color: var(--teal); letter-spacing: 0.3px; }
+    .disclaimer { font-size: 10px; color: var(--muted); max-width: 190px; line-height: 1.35; }
     .sig-block { text-align: right; }
     .sig-script { font-family: "Brush Script MT", Georgia, serif; font-style: italic; font-size: 20px; color: var(--ink); }
     .sig-cap { font-size: 10.5px; color: var(--muted); border-top: 1px solid var(--pad-line); padding-top: 3px; margin-top: 2px; }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; order: 1; }
-    .badge { background: var(--teal-bg); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .btn { width: 100%; border: 0; border-radius: 999px; padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .btn-olive { background: var(--olive); color: #fff; }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-stone { background: var(--stone); color: var(--ink); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input { width: 100%; padding: 12px 16px; border: 0; background: var(--stone); border-radius: 999px; font-size: 15px; margin-top: 8px; text-align: center; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; }
-    #qrcode { display: flex; justify-content: center; margin: 14px 0; }
-
     .verify-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
       .wrap { max-width: 100%; }
-      .rx-sheet { border: 1px solid #999; border-radius: 0; box-shadow: none; padding: 18mm 16mm; min-height: 260mm; }
+      .rx-sheet { border: 1px solid #999; border-radius: 0; box-shadow: none; padding: 18mm 16mm; min-height: 260mm; max-height: none !important; }
     }
   </style>
 </head>
@@ -165,6 +381,7 @@
   <div class="wrap" id="mainWrap">
     <div id="awayBanner" class="away-banner no-print" style="display:none;">In OPD · Digital Rx reviewed &amp; signed</div>
 
+    <!-- KYC Root Landing Page (Shown only when no #rx= hash is present) -->
     <div id="kycLanding" class="card" style="display:none;padding:22px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h2 style="margin:0;font-family:Manrope,sans-serif;font-size:20px;color:var(--olive);">RxPad · Digital Clinic Desk</h2>
@@ -173,7 +390,6 @@
       <p style="font-size:13.5px;line-height:1.55;color:var(--ink);margin:0 0 14px;">
         Official digital prescription &amp; tele-consultation portal. Registered medical practitioners issue signed digital prescriptions after phone or WhatsApp consultations, with transparent online consultation fees (Rs.150 – Rs.500).
       </p>
-
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;">
         <strong style="font-size:13px;color:var(--ink);">How It Works</strong>
         <div class="sub" style="margin-top:5px;line-height:1.55;">
@@ -182,29 +398,26 @@
           3. Complete consultation fee payment via UPI or Razorpay to unlock and download your signed Rx PDF.
         </div>
       </div>
-
       <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <strong style="color:var(--ink);">Contact Us</strong><br/>
         CareFirst Digital Clinic Desk · Kolkata, West Bengal, India<br/>
         Support Email: itz.arnab.19@gmail.com
       </div>
-
       <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <strong style="color:var(--ink);">Privacy Policy</strong><br/>
         Prescription details are encrypted inside your private consultation link and rendered locally in your browser. We do not sell, rent, or share patient health data with third-party advertisers. Online payments are processed securely by Razorpay / UPI.
       </div>
-
       <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <strong style="color:var(--ink);">Terms &amp; Conditions</strong><br/>
         Digital prescriptions are issued by a registered medical practitioner based on symptoms reported during tele-consultation. This service is not intended for medical emergencies; please visit the nearest emergency hospital in urgent cases.
       </div>
-
       <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted);">
         <strong style="color:var(--ink);">Cancellation &amp; Refund Policy</strong><br/>
         Consultation fees cover the doctor's clinical review and digital prescription generation. Once a prescription is unlocked, fees are non-refundable. In case of duplicate payment or technical non-delivery, verified refunds are processed within 5–7 business days to the original payment method.
       </div>
     </div>
 
+    <!-- Authenticity Check Card -->
     <div id="verifyCard" class="card" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-family:Manrope,sans-serif;">Rx Authenticity Check</h3>
@@ -214,38 +427,86 @@
       <div id="verifyDetails"></div>
     </div>
 
-    <div id="paywallCard" class="card no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-family:Manrope,sans-serif;" id="payTitle">Unlock Prescription</h3>
-        <span class="badge">Network Fee</span>
-      </div>
-      <p class="sub" id="feeText" style="margin:6px 0 12px;"></p>
-
-      <div id="upiSection" style="display:none;">
-        <a id="upiPayLink" class="btn btn-olive" href="#" style="display:block;text-align:center;text-decoration:none;margin-top:4px;">Pay via UPI App (GPay / PhonePe / Paytm)</a>
-        <div class="sub" style="text-align:center;margin-top:6px;">Opens your UPI app directly — no QR scan needed</div>
-        <button class="btn btn-teal" onclick="pingDoctorWhatsApp()" style="margin-top:12px;">I've Paid — Ask Doctor for Code</button>
-        <details style="margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:#FAFBF8;">
-          <summary style="font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;">Or pay by QR / Copy UPI ID</summary>
-          <div id="qrcode"></div>
-          <div class="grid-2">
-            <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
-            <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
-          </div>
-        </details>
-        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
-          <div class="sub" style="text-align:center;">Enter 6-character Unlock Code sent by Doctor:</div>
-          <input id="pinInput" type="text" maxlength="8" placeholder="••••••" />
-          <button id="unlockBtn" class="btn btn-olive" onclick="verifyPin()">Unlock Prescription</button>
+    <!-- Trust Hero Header (Shown when locked) -->
+    <div id="trustHero" class="grainy-emerald trust-hero no-print" style="display:none;">
+      <div class="hero-top">
+        <div class="brand-pill">
+          <div class="dots-mini"><span></span><span></span><span></span><span></span></div>
+          <span>Verified Digital Rx</span>
         </div>
+        <span class="hero-id" id="heroRxId">RX</span>
       </div>
-
-      <div id="rzpSection" style="display:none;">
-        <button class="btn btn-olive" onclick="payRazorpay()">Pay Now with Razorpay</button>
+      <h2 class="hero-clinic" id="heroClinic">CAREFIRST CLINIC</h2>
+      <div class="hero-dr" id="heroDr">Dr. Priya Nair · MBBS, MD</div>
+      <div class="hero-patient-bar">
+        <span>For <strong id="heroPt">—</strong></span>
+        <span id="heroDate" style="opacity:0.88;">—</span>
       </div>
     </div>
 
-    <div id="rxSheet" class="rx-sheet">
+    <!-- Paywall Card (Redesigned for Razorpay & Zero-KYC UPI) -->
+    <div id="paywallCard" class="card no-print" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-family:Manrope,sans-serif;font-size:17px;" id="payTitle">Your Prescription is Ready</h3>
+        <span class="badge" id="modeBadge">INSTANT PDF</span>
+      </div>
+
+      <div class="price-anchor">
+        <div>
+          <div class="price-old" id="oldFeeText">Clinic OPD: ₹500</div>
+          <div class="price-new" id="newFeeText">₹250</div>
+        </div>
+        <span class="save-pill" id="saveBadge">Online Fee</span>
+      </div>
+
+      <!-- Razorpay Mode: Single Frictionless CTA -->
+      <div id="rzpSection" style="display:none;">
+        <button class="btn btn-primary" id="rzpPayBtn" onclick="payRazorpay()">Pay &amp; Unlock Rx Instantly</button>
+        <div class="trust-strip">
+          <span>GPay</span>
+          <span>•</span>
+          <span>PhonePe</span>
+          <span>•</span>
+          <span>Paytm</span>
+          <span>•</span>
+          <span>Cards</span>
+          <span>•</span>
+          <span>Auto-Unlock</span>
+        </div>
+      </div>
+
+      <!-- Zero-KYC UPI Mode: Clean 3-Step Flow -->
+      <div id="upiSection" style="display:none;">
+        <div class="step-box" style="margin-top:0;">
+          <div class="step-head"><span class="step-num">1</span><span>Scan or Save QR to Pay</span></div>
+          <div id="qrcode"></div>
+          <div class="grid-2">
+            <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
+            <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
+          </div>
+          <div style="text-align:center;margin-top:8px;">
+            <a id="upiPayLink" href="#" style="font-size:12px;font-weight:600;color:var(--olive);text-decoration:underline;">Or open UPI app directly (supported VPAs)</a>
+          </div>
+        </div>
+
+        <div class="step-box">
+          <div class="step-head"><span class="step-num">2</span><span>Confirm Payment</span></div>
+          <button class="btn btn-teal" onclick="pingDoctorWhatsApp()" style="padding:12px 16px;font-size:13.5px;">I've Paid — Notify Doctor on WhatsApp</button>
+        </div>
+
+        <div class="step-box">
+          <div class="step-head"><span class="step-num">3</span><span>Enter Unlock Code (or tap Doctor's 2nd link)</span></div>
+          <input id="pinInput" type="text" maxlength="8" placeholder="••••••" />
+          <button id="unlockBtn" class="btn btn-primary" onclick="verifyPin()" style="margin-top:10px;">Unlock &amp; View Prescription</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unlocked Success Banner + Print Button -->
+    <button id="printBtn" class="btn btn-primary no-print" style="display:none;" onclick="window.print()">Download / Print Official Rx PDF</button>
+
+    <!-- Prescription Sheet -->
+    <div id="rxSheet" class="rx-sheet locked-preview" style="display:none;">
       <div class="letterhead">
         <div>
           <h1 class="clinic-title" id="clinicTitle">CAREFIRST CLINIC</h1>
@@ -285,16 +546,14 @@
         </div>
 
         <div class="advice-box">
-          <strong>Advice &amp; Follow-up:</strong> <span id="advice">Protected — enter Unlock Code after payment to view.</span>
+          <strong>Advice &amp; Follow-up:</strong> <span id="advice">Protected — complete payment above to view.</span>
         </div>
 
         <div class="sig-footer">
           <div class="seal-box">
             <div id="sealQr"></div>
             <div>
-              <div class="disclaimer">
-                Scan QR to verify authenticity. Tele-consultation Rx based on reported symptoms.
-              </div>
+              <div class="disclaimer">Scan QR to verify authenticity. Tele-consultation Rx based on reported symptoms.</div>
               <div class="seal-tag" id="sealTag">SEAL: VERIFIED</div>
             </div>
           </div>
@@ -305,22 +564,27 @@
         </div>
       </div>
 
-      <button id="printBtn" class="btn btn-olive no-print" style="display:none;margin-top:16px;" onclick="window.print()">Download / Print Official Rx PDF</button>
+      <div class="rx-lock-fade no-print">
+        <div style="font-size:12px;font-weight:700;color:var(--emerald);">Signed Prescription &amp; Medicines Locked</div>
+        <div class="sub" style="margin-top:2px;">Complete payment above to reveal full dosage &amp; PDF</div>
+      </div>
     </div>
   </div>
 
   <script>
     let rxData = null;
 
-    function b64UrlToBytes(b64u) {
-      let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    function b64UrlToBytes(b64) {
+      const pad = b64.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
     }
 
     function bytesToB64Url(bytes) {
       let bin = '';
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
@@ -403,9 +667,7 @@
     }
 
     function renderClinicalBody(clinical) {
-      if (clinical.dx) {
-        document.getElementById('ptDx').textContent = clinical.dx;
-      }
+      if (clinical.dx) document.getElementById('ptDx').textContent = clinical.dx;
       const medList = document.getElementById('medList');
       medList.innerHTML = '';
       (clinical.meds || []).forEach((m, idx) => {
@@ -424,21 +686,23 @@
         medList.appendChild(tr);
       });
 
-      if (clinical.tests && clinical.tests.length > 0) {
+      const tests = clinical.tests || [];
+      if (tests.length > 0) {
         document.getElementById('testsBox').style.display = 'block';
-        document.getElementById('testsList').textContent = clinical.tests.join('  •  ');
-      } else {
-        document.getElementById('testsBox').style.display = 'none';
+        document.getElementById('testsList').textContent = tests.join(' • ');
       }
-
       document.getElementById('advice').textContent = clinical.adv || '';
       renderAntiFakeSeal(clinical);
     }
 
     function unlockUI() {
-      document.getElementById('rxContent').classList.remove('blurred');
-      document.getElementById('rxSheet').classList.add('unlocked');
+      document.getElementById('trustHero').style.display = 'none';
       document.getElementById('paywallCard').style.display = 'none';
+      const sheet = document.getElementById('rxSheet');
+      sheet.style.display = 'block';
+      sheet.classList.remove('locked-preview');
+      sheet.classList.add('unlocked');
+      document.getElementById('rxContent').classList.remove('blurred');
       document.getElementById('printBtn').style.display = 'block';
     }
 
@@ -481,16 +745,15 @@
       btn.textContent = 'Verifying...';
       btn.disabled = true;
       const ok = await tryUnlockWithPin(entered);
-      btn.textContent = 'Unlock Prescription';
+      btn.textContent = 'Unlock & View Prescription';
       btn.disabled = false;
-      if (!ok) {
-        alert('Incorrect Unlock Code. Please check the code sent by your doctor.');
-      }
+      if (!ok) alert('Incorrect Unlock Code. Please check the code sent by your doctor.');
     }
 
     function copyUpi() {
       navigator.clipboard.writeText(rxData.upi);
-      alert('UPI ID copied: ' + rxData.upi + ' (Pay ₹' + rxData.fee + ')');
+      const feeStr = (rxData.paisa && rxData.paisa > 0) ? `${rxData.fee}.${String(rxData.paisa).padStart(2, '0')}` : `${rxData.fee}`;
+      alert('UPI ID copied: ' + rxData.upi + ' (Pay ₹' + feeStr + ')');
     }
 
     function downloadQr() {
@@ -503,7 +766,8 @@
     }
 
     function pingDoctorWhatsApp() {
-      const msg = encodeURIComponent(`Hi ${rxData.dr}, I have paid ₹${rxData.fee} via UPI for ${rxData.id} (${rxData.pt}). Please share the Unlock Code.`);
+      const feeStr = (rxData.paisa && rxData.paisa > 0) ? `${rxData.fee}.${String(rxData.paisa).padStart(2, '0')}` : `${rxData.fee}`;
+      const msg = encodeURIComponent(`Hi ${rxData.dr}, I have paid ₹${feeStr} via UPI for ${rxData.id} (${rxData.pt}). Please share the Unlock Link.`);
       const drNum = (rxData.drwa || '').replace(/\D/g, '');
       const url = drNum.length >= 10 ? `https://wa.me/${drNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, '_blank');
@@ -520,6 +784,7 @@
         currency: 'INR',
         name: rxData.clinic,
         description: 'Consultation ' + rxData.id,
+        theme: { color: '#447700' },
         handler: async function () {
           await tryUnlockWithPin('RZP_AUTO');
         }
@@ -528,8 +793,6 @@
     }
 
     function showVerifyScreen(v) {
-      document.getElementById('paywallCard').style.display = 'none';
-      document.getElementById('rxSheet').style.display = 'none';
       document.getElementById('verifyCard').style.display = 'block';
       const dt = v.dt ? new Date(v.dt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
       const rows = [
@@ -563,13 +826,10 @@
         decoded = await decodePayload();
         if (!decoded) {
           document.getElementById('kycLanding').style.display = 'block';
-          document.getElementById('paywallCard').style.display = 'none';
-          document.getElementById('rxSheet').style.display = 'none';
           return;
         }
       } catch (e) {
-        document.getElementById('drName').textContent = 'Invalid Prescription Link';
-        document.getElementById('paywallCard').style.display = 'none';
+        document.getElementById('kycLanding').style.display = 'block';
         return;
       }
 
@@ -580,13 +840,23 @@
 
       rxData = decoded.data;
       if (rxData.away) document.getElementById('awayBanner').style.display = 'block';
+
+      const rxDateObj = rxData.ts ? new Date(rxData.ts) : new Date();
+      const dateStr = rxDateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Populate Trust Hero
+      document.getElementById('heroRxId').textContent = rxData.id;
+      document.getElementById('heroClinic').textContent = rxData.clinic || 'MEDICAL CLINIC';
+      document.getElementById('heroDr').textContent = `${rxData.dr} · ${rxData.qual}`;
+      document.getElementById('heroPt').textContent = rxData.pt;
+      document.getElementById('heroDate').textContent = dateStr;
+
+      // Populate Rx Sheet
       document.getElementById('clinicTitle').textContent = rxData.clinic || 'MEDICAL CLINIC';
       document.getElementById('drName').textContent = rxData.dr;
       document.getElementById('drMeta').textContent = `${rxData.qual}${rxData.city ? ' · ' + rxData.city : ''} · Reg. No: ${rxData.reg}`;
       document.getElementById('rxId').textContent = rxData.id;
-      const rxDateObj = rxData.ts ? new Date(rxData.ts) : new Date();
-      document.getElementById('rxDate').textContent = rxDateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-
+      document.getElementById('rxDate').textContent = dateStr;
       document.getElementById('ptName').textContent = rxData.pt;
       const ageSex = [rxData.age ? rxData.age + ' yrs' : '', rxData.sex || ''].filter(Boolean).join(' / ');
       document.getElementById('ptAgeSex').textContent = ageSex || '—';
@@ -613,21 +883,29 @@
         if (unlocked) return;
       }
 
-      document.getElementById('payTitle').textContent = `Unlock ${rxData.pt}'s Rx`;
-      const cfee = rxData.cfee || 500;
+      // Show Locked Experience (Trust Hero + Paywall + Teaser Rx Sheet)
+      document.getElementById('trustHero').style.display = 'block';
+      document.getElementById('paywallCard').style.display = 'block';
+      document.getElementById('rxSheet').style.display = 'block';
+
       const feeStr = (rxData.paisa && rxData.paisa > 0) ? `${rxData.fee}.${String(rxData.paisa).padStart(2, '0')}` : `${rxData.fee}`;
-      document.getElementById('feeText').innerHTML = `Clinic OPD: <span style="text-decoration:line-through;">₹${cfee}</span> &rarr; <strong>Network Fee: ₹${feeStr}</strong>`;
+      const cfee = rxData.cfee || 500;
+      document.getElementById('oldFeeText').textContent = `Clinic OPD: ₹${cfee}`;
+      document.getElementById('newFeeText').textContent = `₹${feeStr}`;
+      const savedAmt = Math.max(0, cfee - rxData.fee);
+      document.getElementById('saveBadge').textContent = savedAmt > 0 ? `Save ₹${savedAmt} Online` : 'Consultation Fee';
+
       if (rxData.mode === 'RAZORPAY') {
+        document.getElementById('modeBadge').textContent = 'AUTO UNLOCK';
         document.getElementById('rzpSection').style.display = 'block';
+        document.getElementById('rzpPayBtn').textContent = `Pay ₹${feeStr} & Unlock Rx Instantly`;
       } else {
+        document.getElementById('modeBadge').textContent = 'ZERO-KYC UPI';
         document.getElementById('upiSection').style.display = 'block';
         const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}&mc=8011&mode=02`;
         const upiBtn = document.getElementById('upiPayLink');
-        if (upiBtn) {
-          upiBtn.href = upiUri;
-          upiBtn.textContent = `Pay ₹${feeStr} via UPI App (GPay / PhonePe / Paytm)`;
-        }
-        new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 180, height: 180 });
+        if (upiBtn) upiBtn.href = upiUri;
+        new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
       }
     };
   </script>
