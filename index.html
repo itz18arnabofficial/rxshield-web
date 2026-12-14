@@ -615,16 +615,17 @@
 
       document.getElementById('payTitle').textContent = `Unlock ${rxData.pt}'s Rx`;
       const cfee = rxData.cfee || 500;
-      document.getElementById('feeText').innerHTML = `Clinic OPD: <span style="text-decoration:line-through;">₹${cfee}</span> &rarr; <strong>Network Fee: ₹${rxData.fee}</strong>`;
+      const feeStr = (rxData.paisa && rxData.paisa > 0) ? `${rxData.fee}.${String(rxData.paisa).padStart(2, '0')}` : `${rxData.fee}`;
+      document.getElementById('feeText').innerHTML = `Clinic OPD: <span style="text-decoration:line-through;">₹${cfee}</span> &rarr; <strong>Network Fee: ₹${feeStr}</strong>`;
       if (rxData.mode === 'RAZORPAY') {
         document.getElementById('rzpSection').style.display = 'block';
       } else {
         document.getElementById('upiSection').style.display = 'block';
-        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${rxData.fee}&cu=INR&tn=${encodeURIComponent(rxData.id)}&mc=8011&mode=02`;
+        const upiUri = `upi://pay?pa=${encodeURIComponent(rxData.upi)}&pn=${encodeURIComponent(rxData.dr)}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}&mc=8011&mode=02`;
         const upiBtn = document.getElementById('upiPayLink');
         if (upiBtn) {
           upiBtn.href = upiUri;
-          upiBtn.textContent = `Pay ₹${rxData.fee} via UPI App (GPay / PhonePe / Paytm)`;
+          upiBtn.textContent = `Pay ₹${feeStr} via UPI App (GPay / PhonePe / Paytm)`;
         }
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 180, height: 180 });
       }
