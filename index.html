@@ -478,14 +478,15 @@
       <!-- Zero-KYC UPI Mode: Clean 3-Step Flow -->
       <div id="upiSection" style="display:none;">
         <div class="step-box" style="margin-top:0;">
-          <div class="step-head"><span class="step-num">1</span><span>Scan or Save QR to Pay</span></div>
+          <div class="step-head"><span class="step-num">1</span><span>Pay via UPI App or Scan QR</span></div>
           <div id="qrcode"></div>
+          <button id="payQrAppBtn" class="btn btn-primary" onclick="payViaQrApp()" style="margin-top:10px;">Pay via UPI App</button>
           <div class="grid-2">
             <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
             <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
           </div>
           <div style="text-align:center;margin-top:8px;">
-            <a id="upiPayLink" href="#" style="font-size:12px;font-weight:600;color:var(--olive);text-decoration:underline;">Or open UPI app directly (supported VPAs)</a>
+            <a id="upiPayLink" href="#" style="font-size:12px;font-weight:600;color:var(--olive);text-decoration:underline;">Or open UPI app directly (personal VPAs)</a>
           </div>
         </div>
 
@@ -756,9 +757,9 @@
       alert('UPI ID copied: ' + rxData.upi + ' (Pay ₹' + feeStr + ')');
     }
 
-    function downloadQr() {
+    function buildPaddedQrCanvas() {
       const canvas = document.querySelector('#qrcode canvas');
-      if (!canvas) return;
+      if (!canvas) return null;
       const pad = 28;
       const out = document.createElement('canvas');
       out.width = canvas.width + pad * 2;
@@ -767,10 +768,40 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(canvas, pad, pad);
+      return out;
+    }
+
+    function downloadQr() {
+      const out = buildPaddedQrCanvas();
+      if (!out) return;
       const a = document.createElement('a');
       a.href = out.toDataURL('image/png');
       a.download = rxData.id + '_UPI_QR.png';
       a.click();
+    }
+
+    async function payViaQrApp() {
+      const out = buildPaddedQrCanvas();
+      if (!out) return;
+      const feeStr = (rxData.paisa && rxData.paisa > 0) ? `${rxData.fee}.${String(rxData.paisa).padStart(2, '0')}` : `${rxData.fee}`;
+      try {
+        const blob = await new Promise(resolve => out.toBlob(resolve, 'image/png'));
+        if (blob && navigator.canShare) {
+          const file = new File([blob], `${rxData.id}_UPI_QR.png`, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `Pay ₹${feeStr} — ${rxData.clinic}`,
+              text: `Pay ₹${feeStr} for ${rxData.id}`
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      downloadQr();
+      alert('QR saved! Open GPay, PhonePe, or Paytm -> Scan from Gallery to pay ₹' + feeStr + '.');
     }
 
     function pingDoctorWhatsApp() {
@@ -912,6 +943,8 @@
         document.getElementById('upiSection').style.display = 'block';
         const cleanUpi = (rxData.upi || '').trim();
         const upiUri = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent((rxData.dr || 'Doctor').trim())}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
+        const payQrBtn = document.getElementById('payQrAppBtn');
+        if (payQrBtn) payQrBtn.textContent = `Pay ₹${feeStr} via UPI App`;
         const upiBtn = document.getElementById('upiPayLink');
         if (upiBtn) upiBtn.href = upiUri;
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
