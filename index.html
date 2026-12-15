@@ -479,13 +479,10 @@
       <div id="upiSection" style="display:none;">
         <div id="cloudLiveBanner" style="display:none;background:#ECF7DF;border:1px solid #B7E08A;color:#204812;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;text-align:center;margin-bottom:10px;">● Auto-Unlock Active — Page unlocks automatically after payment</div>
         <div class="step-box" style="margin-top:0;">
-          <div class="step-head"><span class="step-num">1</span><span>Pay via UPI App or Scan QR</span></div>
+          <div class="step-head"><span class="step-num">1</span><span>Scan or Download QR to Pay</span></div>
           <div id="qrcode"></div>
-          <a id="upiPayLink" href="#" class="btn btn-primary" style="margin-top:10px;">Pay via UPI App</a>
-          <div class="grid-2">
-            <button class="btn btn-stone" onclick="downloadQr()">Save QR</button>
-            <button class="btn btn-stone" onclick="copyUpi()">Copy UPI ID</button>
-          </div>
+          <button class="btn btn-primary" onclick="downloadQr()" style="margin-top:10px;">Download QR Code</button>
+          <button class="btn btn-stone" onclick="copyUpi()" style="margin-top:8px;">Copy UPI ID</button>
         </div>
 
         <div class="step-box">
@@ -980,11 +977,7 @@
         document.getElementById('upiSection').style.display = 'block';
         const cleanUpi = (rxData.upi || '').replace(/\s+/g, '');
         const upiUri = `upi://pay?pa=${cleanUpi}&pn=${encodeURIComponent((rxData.dr || 'Doctor').trim())}&am=${feeStr}&cu=INR&tn=${encodeURIComponent(rxData.id)}`;
-        const upiBtn = document.getElementById('upiPayLink');
-        if (upiBtn) {
-          upiBtn.href = upiUri;
-          upiBtn.textContent = `Pay ₹${feeStr} via UPI App`;
-        }
+
         new QRCode(document.getElementById('qrcode'), { text: upiUri, width: 170, height: 170 });
         startCloudAutoUnlock();
       }
